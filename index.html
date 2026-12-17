@@ -240,9 +240,70 @@ criterion|기준
 overturn|뒤엎다, 번복하다
 sensuous|감각적인, 관능적인
 plight|역경, 상황
-adhesive|접착제`}
+adhesive|접착제`},
+ {id:'ch3', name:'챕터 3', raw:`
+foggy|안개가 낀
+scientific|과학적인, 과학의
+celebrate|축하하다
+poverty|가난, 빈곤
+fall in love|사랑에 빠지다
+weekday|평일
+grateful|고마워하는
+lip|입술
+supper|저녁
+aerobic|유산소의, 에어로빅
+carbon|탄소
+preface|서문
+microwave|전자레인지
+conquer|정복하다
+emit|내뿜다
+property|재산, 소유물
+wagon|4륜차, 마차
+emerge|나오다, 드러내다
+script|대본, 원고
+swing|흔들리다, 그네
+discipline|규율, 훈육
+wireless|무선의
+crayon|크레용
+revolution|혁명
+paragraph|단락
+package|포장, 소포
+waterfall|폭포
+clearly|뚜렷하게, 명확하게
+sponge|몸, 얼굴을 닦다
+take over|인수하다
+performance|공연
+victim|피해자, 희생자
+detective|형사, 탐정
+charm|매력
+strengthen|강화되다
+bacon|베이컨
+climb|오르다, 올라가다
+slave|노예
+norm|규범, 표준
+adopt|입양하다, 채택하다
+apply|지원하다
+look down on|~을 내려다보다
+complex|복잡한
+encounter|~우연히 마주치다
+destiny|운명
+laboratory|실험실, 연구소
+intention|의도, 목적
+expert|전문가
+nutrient|영양소, 영양분
+satisfied|만족하는
+nuclear|핵의, 원자력의
+put into practice|~을 실행하다
+inspect|조사하다
+genetic|유전의, 유전학의
+switch|전환되다, 바꾸다
+realize|깨닫다, 실현하다
+arrow|화살
+mechanic|정비사
+in spite of|~에도 불구하고
+stool|의자`}
 ];
-const APP_VERSION = 'v1.6';
+const APP_VERSION = 'v1.7';
 
 /* ---------------- 유틸 ---------------- */
 const app = document.getElementById('app');
@@ -452,7 +513,7 @@ function hintQ(){
   const w = Q.list[Q.i], m = Q.modes[Q.i], h = document.getElementById('hint'); Q.hintN++;
   if (m === 'mean') h.textContent = '첫 글자: ' + w.ko.replace(/\([^)]*\)\s*/g,'')[0] + ' …';
   else if (m === 'listen' && Q.hintN === 1) { h.style.letterSpacing='0'; h.textContent = '뜻: ' + w.ko; }
-  else { const n = Math.min(w.en.length-1, m==='listen'?Q.hintN-1:Q.hintN); h.textContent = w.en.split('').map((c,i)=> i<n ? c : '_').join(' '); }
+  else { const n = Math.min(w.en.length-1, m==='listen'?Q.hintN-1:Q.hintN); h.textContent = w.en.split('').map((c,i)=> c===' ' ? '  ' : i<n ? c : '_').join(' '); }
 }
 function norm(s){ return s.replace(/\([^)]*\)/g,'').replace(/[\s.~·'"]/g,'').toLowerCase(); }
 function meanOk(inp, ko){
@@ -476,7 +537,7 @@ function submitQ(){
   if (Q.answered) return;
   const w = Q.list[Q.i], m = Q.modes[Q.i], v = document.getElementById('ans').value.trim();
   if (!v) { toast('답을 입력해 주세요'); return; }
-  const ok = m === 'mean' ? meanOk(v, w.ko) : v.toLowerCase().replace(/\s+/g,'') === w.en.toLowerCase();
+  const ok = m === 'mean' ? meanOk(v, w.ko) : v.toLowerCase().replace(/\s+/g,'') === w.en.toLowerCase().replace(/\s+/g,'');
   document.getElementById('ans').disabled = true;
   judge(ok, v);
 }
@@ -637,7 +698,7 @@ function startPuzzle(){
 }
 function newPuzzle(){
   const w = G.list[G.i];
-  let tiles; do { tiles = shuffle(w.en.split('').map((c,k)=>({c, k, used:false}))); } while (w.en.length > 2 && tiles.map(t=>t.c).join('') === w.en);
+  const tw = w.en.replace(/\s+/g,''); let tiles; do { tiles = shuffle(tw.split('').map((c,k)=>({c, k, used:false}))); } while (tw.length > 2 && tiles.map(t=>t.c).join('') === tw);
   G.tiles = tiles; G.built = []; G.used = 0; G.lock = false; renderPuzzle();
 }
 function renderPuzzle(state=''){
@@ -645,7 +706,7 @@ function renderPuzzle(state=''){
   app.innerHTML = topBar('🔠 철자 퍼즐', 'games') + `
   <div class="scorebox"><span>${G.i+1} / ${G.list.length}</span><span>⭐ ${G.score}</span></div>
   <div class="prompt">${esc(w.ko)}</div>
-  <div class="slots ${state}" id="slots">${w.en.split('').map((c,i)=>`<div class="slot ${G.built[i]?'filled':''}">${G.built[i]?esc(G.built[i].c):''}</div>`).join('')}</div>
+  <div class="slots ${state}" id="slots">${(()=>{let k=0;return w.en.split('').map(c=>{ if(c===' ') return '<div style="width:14px"></div>'; const i=k++; return `<div class="slot ${G.built[i]?'filled':''}">${G.built[i]?esc(G.built[i].c):''}</div>`;}).join('');})()}</div>
   <div class="tiles">${G.tiles.map((t,i)=>`<button class="ltile ${t.used?'used':''}" onclick="tapTile(${i})">${esc(t.c)}</button>`).join('')}</div>
   <div class="row" style="margin-top:6px"><button class="btn gray" onclick="undoTile()">⌫ 지우기</button><button class="btn gray" onclick="puzzleHint()">💡 힌트</button><button class="btn gray" onclick="speak('${esc(w.en)}')">🔊 듣기</button></div>
   <button class="btn gray" style="margin-top:10px;font-size:14px;padding:10px" onclick="skipPuzzle()">모르겠어요 (정답 보기)</button>`;
@@ -654,9 +715,9 @@ function tapTile(i){
   if (G.lock) return; const t = G.tiles[i]; if (t.used) return;
   t.used = true; G.built.push(t);
   const w = G.list[G.i];
-  if (G.built.length === w.en.length) {
+  if (G.built.length === w.en.replace(/\s+/g,'').length) {
     G.lock = true;
-    const ok = G.built.map(t=>t.c).join('') === w.en;
+    const ok = G.built.map(t=>t.c).join('') === w.en.replace(/\s+/g,'');
     renderPuzzle(ok ? 'ok' : 'bad'); beep(ok);
     if (ok) { G.score += Math.max(5, 15 - (G.hintsThis||0)*5); G.right++; markRight(w); save(); speak(w.en); setTimeout(nextPuzzle, 900); }
     else setTimeout(()=>{ G.tiles.forEach(t=>t.used=false); G.built=[]; G.lock=false; renderPuzzle(); }, 650);
@@ -665,15 +726,15 @@ function tapTile(i){
 function undoTile(){ if (G.lock) return; const t = G.built.pop(); if (t) t.used = false; renderPuzzle(); }
 function puzzleHint(){
   if (G.lock) return;
-  const w = G.list[G.i]; G.hintsThis = (G.hintsThis||0)+1; G.hints++;
-  let n = 0; while (n < G.built.length && G.built[n].c === w.en[n]) n++;
+  const tw = G.list[G.i].en.replace(/\s+/g,''); G.hintsThis = (G.hintsThis||0)+1; G.hints++;
+  let n = 0; while (n < G.built.length && G.built[n].c === tw[n]) n++;
   G.tiles.forEach(t=>t.used=false); G.built = [];
-  for (let j = 0; j <= Math.min(n, w.en.length-2); j++) { const t = G.tiles.find(t=>!t.used && t.c===w.en[j]); t.used = true; G.built.push(t); }
+  for (let j = 0; j <= Math.min(n, tw.length-2); j++) { const t = G.tiles.find(t=>!t.used && t.c===tw[j]); t.used = true; G.built.push(t); }
   renderPuzzle();
 }
 function skipPuzzle(){
   const w = G.list[G.i]; markWrong(w); save(); G.lock = true;
-  G.tiles.forEach(t=>t.used=true); G.built = w.en.split('').map(c=>({c}));
+  G.tiles.forEach(t=>t.used=true); G.built = w.en.replace(/\s+/g,'').split('').map(c=>({c}));
   renderPuzzle('bad'); speak(w.en); setTimeout(nextPuzzle, 1600);
 }
 function nextPuzzle(){
