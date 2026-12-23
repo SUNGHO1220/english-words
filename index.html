@@ -301,9 +301,70 @@ realize|깨닫다, 실현하다
 arrow|화살
 mechanic|정비사
 in spite of|~에도 불구하고
-stool|의자`}
+stool|의자`},
+ {id:'ch4', name:'챕터 4', raw:`
+cabbage|양배추
+utilize|이용하다, 활용하다
+saw|톱질하다
+turn out|~인 것으로 드러나다
+foundation|기초, 근거, 토대
+wag|흔들다
+commonly|흔히, 보통
+be worried about|~에 대해 걱정하다
+fold|접다
+beard|턱수염
+infant|유아, 아기
+latest|최근의, 최신의
+dedication|헌신, 전념
+pioneer|선구자, 개척자
+once in a while|가끔
+compare|비교하다
+touch|감동시키다
+beast|짐승, 야수
+illegal|불법적인
+hopeless|희망이 없는
+preview|시사회
+growth|성장
+retire|은퇴하다
+dumb|어리석은
+eyelid|눈꺼풀
+adapt|맞추다, 적응하다
+kneel|무릎을 꿇다
+litter|쓰레기
+long for|열망하다, 갈망하다
+marginal|미미한
+critical|비판적인, 비난하는
+evolve|전개시키다
+merchant|상인
+financial|재정적인
+imitate|모방하다
+penalty|처벌, 형벌, 벌금
+poster|벽보, 포스터
+prevention|예방, 방지
+constant|끊임없는, 일정한
+alter|변경하다, 바꾸다
+cultural|문화의, 문화적인
+conclusion|결론
+atmosphere|대기, 공기
+policy|정책, 방침
+fame|명성
+electronic|전자의
+distinguish|구별하다
+establish|설립하다
+specific|특수한, 명백한
+informal|비공식의
+consume|쓰다, 소비하다
+potential|잠재적인
+standard|기준, 수준
+greedy|탐욕스러운
+trial|시도
+receipt|영수증
+obvious|분명한, 명백한
+primary|주된, 주요한
+keep ~ing|계속해서 ~하다
+certainly|틀림없이`}
 ];
-const APP_VERSION = 'v1.7';
+const APP_VERSION = 'v1.8';
 
 /* ---------------- 유틸 ---------------- */
 const app = document.getElementById('app');
@@ -343,7 +404,7 @@ function pickVoice(){ try { const vs = speechSynthesis.getVoices(); EN_VOICE = v
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch(e){}
 function speak(t){
   try {
-    const say = () => { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; if (EN_VOICE) u.voice = EN_VOICE; u.rate = 0.85; u.volume = 1; speechSynthesis.speak(u); };
+    const say = () => { const u = new SpeechSynthesisUtterance(String(t).replace(/~/g,' ')); u.lang = 'en-US'; if (EN_VOICE) u.voice = EN_VOICE; u.rate = 0.85; u.volume = 1; speechSynthesis.speak(u); };
     if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(say, 60); } else say();
     if (speechSynthesis.paused) speechSynthesis.resume();
   } catch(e){}
@@ -513,7 +574,7 @@ function hintQ(){
   const w = Q.list[Q.i], m = Q.modes[Q.i], h = document.getElementById('hint'); Q.hintN++;
   if (m === 'mean') h.textContent = '첫 글자: ' + w.ko.replace(/\([^)]*\)\s*/g,'')[0] + ' …';
   else if (m === 'listen' && Q.hintN === 1) { h.style.letterSpacing='0'; h.textContent = '뜻: ' + w.ko; }
-  else { const n = Math.min(w.en.length-1, m==='listen'?Q.hintN-1:Q.hintN); h.textContent = w.en.split('').map((c,i)=> c===' ' ? '  ' : i<n ? c : '_').join(' '); }
+  else { const n = Math.min(w.en.length-1, m==='listen'?Q.hintN-1:Q.hintN); h.textContent = w.en.split('').map((c,i)=> !/[A-Za-z]/.test(c) ? (c===' '?'  ':c) : i<n ? c : '_').join(' '); }
 }
 function norm(s){ return s.replace(/\([^)]*\)/g,'').replace(/[\s.~·'"]/g,'').toLowerCase(); }
 function meanOk(inp, ko){
@@ -537,7 +598,7 @@ function submitQ(){
   if (Q.answered) return;
   const w = Q.list[Q.i], m = Q.modes[Q.i], v = document.getElementById('ans').value.trim();
   if (!v) { toast('답을 입력해 주세요'); return; }
-  const ok = m === 'mean' ? meanOk(v, w.ko) : v.toLowerCase().replace(/\s+/g,'') === w.en.toLowerCase().replace(/\s+/g,'');
+  const ok = m === 'mean' ? meanOk(v, w.ko) : v.toLowerCase().replace(/[^a-z]/g,'') === w.en.toLowerCase().replace(/[^a-z]/g,'');
   document.getElementById('ans').disabled = true;
   judge(ok, v);
 }
@@ -698,7 +759,7 @@ function startPuzzle(){
 }
 function newPuzzle(){
   const w = G.list[G.i];
-  const tw = w.en.replace(/\s+/g,''); let tiles; do { tiles = shuffle(tw.split('').map((c,k)=>({c, k, used:false}))); } while (tw.length > 2 && tiles.map(t=>t.c).join('') === tw);
+  const tw = w.en.replace(/[^A-Za-z]/g,''); let tiles; do { tiles = shuffle(tw.split('').map((c,k)=>({c, k, used:false}))); } while (tw.length > 2 && tiles.map(t=>t.c).join('') === tw);
   G.tiles = tiles; G.built = []; G.used = 0; G.lock = false; renderPuzzle();
 }
 function renderPuzzle(state=''){
@@ -706,7 +767,7 @@ function renderPuzzle(state=''){
   app.innerHTML = topBar('🔠 철자 퍼즐', 'games') + `
   <div class="scorebox"><span>${G.i+1} / ${G.list.length}</span><span>⭐ ${G.score}</span></div>
   <div class="prompt">${esc(w.ko)}</div>
-  <div class="slots ${state}" id="slots">${(()=>{let k=0;return w.en.split('').map(c=>{ if(c===' ') return '<div style="width:14px"></div>'; const i=k++; return `<div class="slot ${G.built[i]?'filled':''}">${G.built[i]?esc(G.built[i].c):''}</div>`;}).join('');})()}</div>
+  <div class="slots ${state}" id="slots">${(()=>{let k=0;return w.en.split('').map(c=>{ if(!/[A-Za-z]/.test(c)) return '<div style="width:14px"></div>'; const i=k++; return `<div class="slot ${G.built[i]?'filled':''}">${G.built[i]?esc(G.built[i].c):''}</div>`;}).join('');})()}</div>
   <div class="tiles">${G.tiles.map((t,i)=>`<button class="ltile ${t.used?'used':''}" onclick="tapTile(${i})">${esc(t.c)}</button>`).join('')}</div>
   <div class="row" style="margin-top:6px"><button class="btn gray" onclick="undoTile()">⌫ 지우기</button><button class="btn gray" onclick="puzzleHint()">💡 힌트</button><button class="btn gray" onclick="speak('${esc(w.en)}')">🔊 듣기</button></div>
   <button class="btn gray" style="margin-top:10px;font-size:14px;padding:10px" onclick="skipPuzzle()">모르겠어요 (정답 보기)</button>`;
@@ -715,9 +776,9 @@ function tapTile(i){
   if (G.lock) return; const t = G.tiles[i]; if (t.used) return;
   t.used = true; G.built.push(t);
   const w = G.list[G.i];
-  if (G.built.length === w.en.replace(/\s+/g,'').length) {
+  if (G.built.length === w.en.replace(/[^A-Za-z]/g,'').length) {
     G.lock = true;
-    const ok = G.built.map(t=>t.c).join('') === w.en.replace(/\s+/g,'');
+    const ok = G.built.map(t=>t.c).join('') === w.en.replace(/[^A-Za-z]/g,'');
     renderPuzzle(ok ? 'ok' : 'bad'); beep(ok);
     if (ok) { G.score += Math.max(5, 15 - (G.hintsThis||0)*5); G.right++; markRight(w); save(); speak(w.en); setTimeout(nextPuzzle, 900); }
     else setTimeout(()=>{ G.tiles.forEach(t=>t.used=false); G.built=[]; G.lock=false; renderPuzzle(); }, 650);
@@ -726,7 +787,7 @@ function tapTile(i){
 function undoTile(){ if (G.lock) return; const t = G.built.pop(); if (t) t.used = false; renderPuzzle(); }
 function puzzleHint(){
   if (G.lock) return;
-  const tw = G.list[G.i].en.replace(/\s+/g,''); G.hintsThis = (G.hintsThis||0)+1; G.hints++;
+  const tw = G.list[G.i].en.replace(/[^A-Za-z]/g,''); G.hintsThis = (G.hintsThis||0)+1; G.hints++;
   let n = 0; while (n < G.built.length && G.built[n].c === tw[n]) n++;
   G.tiles.forEach(t=>t.used=false); G.built = [];
   for (let j = 0; j <= Math.min(n, tw.length-2); j++) { const t = G.tiles.find(t=>!t.used && t.c===tw[j]); t.used = true; G.built.push(t); }
@@ -734,7 +795,7 @@ function puzzleHint(){
 }
 function skipPuzzle(){
   const w = G.list[G.i]; markWrong(w); save(); G.lock = true;
-  G.tiles.forEach(t=>t.used=true); G.built = w.en.replace(/\s+/g,'').split('').map(c=>({c}));
+  G.tiles.forEach(t=>t.used=true); G.built = w.en.replace(/[^A-Za-z]/g,'').split('').map(c=>({c}));
   renderPuzzle('bad'); speak(w.en); setTimeout(nextPuzzle, 1600);
 }
 function nextPuzzle(){
